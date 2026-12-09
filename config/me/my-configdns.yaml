@@ -122,7 +122,7 @@ dns:
     - "rule-set:applecn_domain"
 
 # 公共常量
-x-proxy-choices: &proxy-choices [默认代理, 家宽落地, 狮城自动, 日本自动, 香港自动, 台湾自动, 美国自动, 狮城手动, 日本手动, 香港手动, 台湾手动, 美国手动, XFLASH自动, 白嫖云自动, 良心云自动, 大哥云自动, 全部节点, 自动选择, 故障转移, 直连]
+x-proxy-choices: &proxy-choices [默认代理, 家宽落地, 狮城自动, 日本自动, 香港自动, 台湾自动, 美国自动, 狮城手动, 日本手动, 香港手动, 台湾手动, 美国手动, XFLASH自动, 白嫖云自动, 大哥云自动, 全部节点, 自动选择, 故障转移, 直连]
 x-filter-exclude: &filter-exclude '(?i)(剩余|流量|官网|套餐|订阅|到期|过期|Expire|Traffic|Reset|Game|游戏|家宽|倍率|[0-9]+(\.[0-9]+)?x|[0-9]+(\.[0-9]+)?倍)'
 
 # 地区节点筛选（和上面的 filter-exclude 配合使用）
@@ -134,7 +134,7 @@ x-filter-us: &filter-us "(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|
 
 # 出站策略
 proxy-groups:
-  - {name: 默认代理, type: select, proxies: [家宽落地, 狮城自动, 日本自动, 香港自动, 台湾自动, 美国自动, 狮城手动, 日本手动, 香港手动, 台湾手动, 美国手动, XFLASH自动, 白嫖云自动, 良心云自动, 大哥云自动, 全部节点, 自动选择, 故障转移, 直连], icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png}
+  - {name: 默认代理, type: select, proxies: [家宽落地, 狮城自动, 日本自动, 香港自动, 台湾自动, 美国自动, 狮城手动, 日本手动, 香港手动, 台湾手动, 美国手动, XFLASH自动, 白嫖云自动, 大哥云自动, 全部节点, 自动选择, 故障转移, 直连], icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png}
   - {name: YouTube, type: select, proxies: *proxy-choices, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png}
   - {name: Google, type: select, proxies: *proxy-choices, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png}
   - {name: AI, type: select, proxies: *proxy-choices, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png}
@@ -156,7 +156,7 @@ proxy-groups:
   - {name: Speedtest, type: select, proxies: *proxy-choices, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Speedtest.png}
   - {name: 广告拦截, type: select, proxies: [REJECT, 直连], icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AdBlack.png}
   - {name: 漏网之鱼, type: select, proxies: *proxy-choices, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png}
-  - {name: 家宽前置, type: select, proxies: [狮城自动, 日本自动, 香港自动, 台湾自动, 美国自动, 狮城手动, 日本手动, 香港手动, 台湾手动, 美国手动, XFLASH自动, 白嫖云自动, 良心云自动, 大哥云自动], icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png}
+  - {name: 家宽前置, type: select, proxies: [狮城自动, 日本自动, 香港自动, 台湾自动, 美国自动, 狮城手动, 日本手动, 香港手动, 台湾手动, 美国手动, XFLASH自动, 白嫖云自动, 大哥云自动], icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png}
   - {name: 家宽落地, type: select, proxies: [美国家宽], icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/US.png}
   # 地区手动选择
   - {name: 狮城手动, type: select, include-all: true, filter: *filter-sg, exclude-filter: *filter-exclude, icon: https://flagcdn.com/w80/sg.png}
@@ -173,11 +173,10 @@ proxy-groups:
   # 各机场独立自动测速
   - {name: XFLASH自动, type: url-test, use: [ XFLASH ], url: https://www.gstatic.com/generate_204, tolerance: 50, interval: 300, filter: "^((?!(直连)).)*$", exclude-filter: *filter-exclude, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png}
   - {name: 白嫖云自动, type: url-test, use: [ PAIPIAO ], url: https://www.gstatic.com/generate_204, tolerance: 50, interval: 300, filter: "^((?!(直连)).)*$", exclude-filter: *filter-exclude, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png}
-  - {name: 良心云自动, type: url-test, use: [ LIANGXIN ], url: https://www.gstatic.com/generate_204, tolerance: 50, interval: 300, filter: "^((?!(直连)).)*$", exclude-filter: *filter-exclude, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png}
   - {name: 大哥云自动, type: url-test, use: [ DAGEYUN ], url: https://www.gstatic.com/generate_204, tolerance: 50, interval: 300, filter: "^((?!(直连)).)*$", exclude-filter: *filter-exclude, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png}
   # 全部节点故转自动
   - {name: 自动选择, type: url-test, include-all: true, url: https://www.gstatic.com/generate_204, tolerance: 50, interval: 300, filter: "^((?!(直连)).)*$", exclude-filter: *filter-exclude, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png }
-  - {name: 故障转移, type: fallback, proxies: [XFLASH自动, 大哥云自动, 良心云自动, 白嫖云自动], url: https://www.gstatic.com/generate_204, interval: 300, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png }
+  - {name: 故障转移, type: fallback, proxies: [XFLASH自动, 大哥云自动, 白嫖云自动], url: https://www.gstatic.com/generate_204, interval: 300, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png }
   - {name: 全部节点, type: select, include-all: true, exclude-filter: "(?i)(剩余|流量|官网|套餐|订阅|到期|过期|Expire|Traffic|Reset)", icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png}
 
 # 规则匹配
