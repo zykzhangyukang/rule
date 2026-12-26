@@ -50,19 +50,26 @@ SOFTWARE.
     return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   }
 
-  function main() {
-    if (/^https?:\/\/(?:(?:www|m)\.)?youtube\.com\/api\/timedtext\?/.test($request.url)) return handleCaptionTranslationResponse();
-    try {
-      const endpoint = $request.url.split("?")[0].split("/youtubei/v1/")[1];
-      const path = endpoint === "player" ? [10] : endpoint === "get_watch" ? [1, 2, 10] : null;
-      const bytes = qxResponseBytes();
-      if (!path || !bytes?.length) return $done({});
-      const output = rewriteBinaryPath(bytes, path, ytPreferChineseCaptions);
-      return $done(sameBytes(output, bytes) ? {} : { bodyBytes: qxBodyBytes(output) });
-    } catch (error) {
-      console.log("YouTube captions: " + error);
-      $done({});
+  // Only caption downloads: never intercept player/get_watch.
+  function captionLanguage(url) {
+    const query = url.slice(url.indexOf("?") + 1).split("#")[0];
+    const values = {};
+    for (const entry of query.split("&")) {
+      const eq = entry.indexOf("=");
+      if (eq < 0) continue;
+      const name = decodeURIComponent(entry.slice(0, eq));
+      if (name !== "lang" && name !== "tlang") continue;
+      if (Object.prototype.hasOwnProperty.call(values, name)) return "";
+      values[name] = decodeURIComponent(entry.slice(eq + 1)).trim().toLowerCase().replace(/_/g, "-");
     }
+    return values.tlang || values.lang || "";
+  }
+  function shouldTranslate(url) {
+    if (!/^https?:\/\/(?:(?:www|m)\.)?youtube\.com\/api\/timedtext\?/.test(url)) return false;
+    const language = captionLanguage(url);
+    // Existing Chinese-language captions are passed through unchanged.
+    return /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/.test(language) &&
+      !/^(?:zh|zho|chi|cmn|yue|nan|wuu|hak|gan|hsn)(?:-|$)/.test(language);
   }
 
   function handleCaptionTranslationResponse() {
@@ -76,7 +83,7 @@ SOFTWARE.
     };
     const output = (body) => body ? { bodyBytes: qxBodyBytes(textEncoder.encode(body)) } : {};
     try {
-      if (!/[?&]ytqx_translate=zh-Hans(?:&|$)/.test($request.url) || Number($response.statusCode ?? $response.status) !== 200)
+      if (!shouldTranslate($request.url) || Number($response.statusCode ?? $response.status) !== 200)
         return finish({});
       const bytes = qxResponseBytes();
       const body = typeof $response.body === "string" ? $response.body : bytes?.length ? utf8.decode(bytes) : "";
@@ -113,139 +120,7 @@ SOFTWARE.
     }
   }
 
-  function ytHomeFieldPath(bytes, path) {
-    try {
-      for (const no of path) {
-        if (!bytes?.length) return null;
-        const fields = wireFields(bytes).filter((field) => field.no === no && field.wire === 2);
-        if (fields.length !== 1) return null;
-        bytes = fields[0].data;
-      }
-      return bytes;
-    } catch {
-      return null;
-    }
-  }
-
-  function ytCaptionIndexFields(bytes, no) {
-    const indexes = [];
-    for (const field of wireFields(bytes)) {
-      if (field.no !== no) continue;
-      if (field.wire === 0) indexes.push(numberValue(field.data));
-      else if (field.wire === 2) {
-        let start = 0;
-        for (let i = 0; i < field.data.length; i++) {
-          if (field.data[i] & 128) continue;
-          indexes.push(numberValue(field.data.subarray(start, i + 1)));
-          start = i + 1;
-        }
-        if (start !== field.data.length) throw new Error("Invalid packed caption index");
-      } else throw new Error("Unsupported caption index field");
-    }
-    return indexes;
-  }
-  function ytCaptionSetIndex(bytes, no, index) {
-    const fields = wireFields(bytes);
-    const current = fields.filter((field) => field.no === no);
-    if (current.length > 1 || (current.length && current[0].wire !== 0)) return bytes;
-    if (current.length && numberValue(current[0].data) === index) return bytes;
-    const encoded = encodeField([no, "", "uint"], index);
-    if (!current.length) return concatBytes([bytes, encoded]);
-    return concatBytes(fields.map((field) => field === current[0] ? encoded : field.raw));
-  }
   const YT_CAPTION_TRANSLATE_KEY = "YouTubeCaptionAITranslationCacheV2";
-  function ytCaptionTranslateURL(url) {
-    if (!/^https?:\/\/(?:(?:www|m)\.)?youtube\.com\/api\/timedtext\?/.test(url)) return null;
-    const hash = url.indexOf("#");
-    if (hash !== -1) return null;
-    const query = url.slice(url.indexOf("?") + 1).split("&");
-    for (const entry of query) {
-      const pair = entry.split("=");
-      const key = decodeURIComponent(pair[0] || "");
-      if (key === "tlang" || key === "ytqx_translate") return null;
-      if (key === "sparams" && decodeURIComponent(pair.slice(1).join("=")).split(",").some((name) =>
-        name === "tlang" || name === "ytqx_translate")) return null;
-    }
-    return url + "&ytqx_translate=zh-Hans";
-  }
-  function ytCaptionTranslationTrack(track, index) {
-    const fields = wireFields(track);
-    const get = (no) => {
-      const values = fields.filter((field) => field.no === no);
-      return values.length === 1 && values[0].wire === 2 ? values[0].data : null;
-    };
-    const originalURL = get(1);
-    const originalID = get(3);
-    const originalLanguage = get(4);
-    if (!originalURL?.length || !originalID?.length || !originalLanguage?.length) return null;
-    const url = ytCaptionTranslateURL(utf8.decode(originalURL));
-    if (!url) return null;
-    const fieldsToChange = new Map([
-      [1, textEncoder.encode(url)],
-      [3, textEncoder.encode(".ytqx-zh-Hans-" + index)],
-      [4, textEncoder.encode("zh-Hans")]
-    ]);
-    let result = concatBytes(fields.map((field) => {
-      if (fieldsToChange.has(field.no)) return encodeField([field.no, "", "bytes"], fieldsToChange.get(field.no));
-      if (field.no === 6 && field.wire === 0) return encodeField([6, "", "uint"], 0);
-      return field.raw;
-    }));
-    for (const [no, value] of fieldsToChange)
-      if (!fields.some((field) => field.no === no)) result = concatBytes([result, encodeField([no, "", "bytes"], value)]);
-    const title = textEncoder.encode("中文（简体，自动翻译）");
-    const names = get(2);
-    if (!names || !ytHomeFieldPath(names, [1, 1])) return null;
-    return rewriteBinaryPath(result, [2, 1, 1], () => title);
-  }
-  function ytCaptionAddTranslation(renderer, tracks, audioTracks, activeAudio, allowed) {
-    if (!tracks.length) return renderer;
-    const fields = wireFields(renderer);
-    const candidates = allowed === null ? tracks.map((_, index) => index) : allowed.filter((i) => i >= 0 && i < tracks.length);
-    if (!candidates.length) return renderer;
-    let source = -1, bestEnRank = Infinity;
-    for (const i of candidates) {
-      const tr = wireFields(tracks[i].data);
-      const langs = tr.filter((f) => f.no === 4 && f.wire === 2);
-      const urls = tr.filter((f) => f.no === 1 && f.wire === 2);
-      if (langs.length !== 1 || urls.length !== 1 || !urls[0].data.length) continue;
-      const lang = utf8.decode(langs[0].data).toLowerCase().replace(/_/g, "-");
-      if (lang === "en" || lang.startsWith("en-")) {
-        const kind = tr.find((f) => f.no === 5 && f.wire === 2);
-        const isAsr = kind && utf8.decode(kind.data) === "asr";
-        const rank = (lang === "en" ? 0 : 1) + (isAsr ? 10 : 0);
-        if (rank < bestEnRank) {
-          bestEnRank = rank;
-          source = i;
-        }
-      }
-    }
-    if (source < 0) {
-      const defaultIndex = fields.find((field) => field.no === 6 && field.wire === 0);
-      const idx = defaultIndex ? numberValue(defaultIndex.data) : -1;
-      if (candidates.includes(idx)) source = idx;
-    }
-    if (source < 0 && audioTracks.length) {
-      const audioDefault = wireFields(audioTracks[activeAudio].data).find((field) => field.no === 3 && field.wire === 0);
-      const idx = audioDefault ? numberValue(audioDefault.data) : -1;
-      if (candidates.includes(idx)) source = idx;
-    }
-    if (source < 0) source = candidates[0];
-    const translated = ytCaptionTranslationTrack(tracks[source].data, source);
-    if (!translated) return renderer;
-    let trackIndex = 0,
-      replaced = false;
-    const result = concatBytes(fields.map((field) => {
-      if (field.no !== 1 || field.wire !== 2 || trackIndex++ !== source) return field.raw;
-      replaced = true;
-      return encodeField([1, "", "bytes"], translated);
-    }));
-    if (!replaced) return renderer;
-    const updated = ytCaptionSetIndex(result, 6, source);
-    return rewriteBinaryPath(updated, [2], (audio) =>
-      ytCaptionIndexFields(audio, 2).includes(source) ? ytCaptionSetIndex(audio, 3, source) : audio
-    );
-  }
-
   function ytCaptionXMLDecode(value) {
     return value.replace(/&(#x[0-9a-f]+|#[0-9]+|amp|lt|gt|quot|apos);/gi, (full, entity) => {
       const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
@@ -537,161 +412,5 @@ SOFTWARE.
     if (done < document.texts.length) ytCaptionAINotify(lastError || "stay_rows_missing", done, document.texts.length);
     return progress();
   }
-  function ytPreferChineseCaptions(bytes) {
-    if (!bytes?.length) return bytes;
-    try {
-      const renderers = wireFields(bytes).filter((field) => field.no === 51621377);
-      if (renderers.length !== 1 || renderers[0].wire !== 2) return bytes;
-      return rewriteBinaryPath(bytes, [51621377], (renderer) => {
-        const fields = wireFields(renderer);
-        if (fields.some((field) => (field.no === 1 || field.no === 2) && field.wire !== 2)) return renderer;
-        const tracks = fields.filter((field) => field.no === 1);
-        const audioTracks = fields.filter((field) => field.no === 2);
-        const audioDefault = fields.filter((field) => field.no === 4);
-        const captionDefault = fields.filter((field) => field.no === 6);
-        if (captionDefault.length > 1 || (captionDefault.length && captionDefault[0].wire !== 0)) return renderer;
-        if (audioDefault.length > 1 || (audioDefault.length && audioDefault[0].wire !== 0)) return renderer;
-        const activeAudio = audioDefault.length ? numberValue(audioDefault[0].data) : 0;
-        if (audioTracks.length && activeAudio >= audioTracks.length) return renderer;
-        const allowed = audioTracks.length ? ytCaptionIndexFields(audioTracks[activeAudio].data, 2) : null;
-        let selected = -1,
-          bestRank = Infinity;
-        for (let i = 0; i < tracks.length; i++) {
-          if (allowed && !allowed.includes(i)) continue;
-          const track = wireFields(tracks[i].data);
-          const languages = track.filter((field) => field.no === 4 && field.wire === 2);
-          const urls = track.filter((field) => field.no === 1 && field.wire === 2);
-          if (languages.length !== 1 || urls.length !== 1 || !urls[0].data.length) continue;
-          const language = utf8.decode(languages[0].data).toLowerCase().replace(/_/g, "-");
-          let rank = ["zh-hans", "zh-cn", "zh-sg"].indexOf(language);
-          if (rank < 0) continue;
-          const kind = track.find((field) => field.no === 5 && field.wire === 2);
-          if (kind && utf8.decode(kind.data) === "asr") rank += 10;
-          if (rank >= bestRank) continue;
-          selected = i;
-          bestRank = rank;
-        }
-        if (selected < 0) return ytCaptionAddTranslation(renderer, tracks, audioTracks, activeAudio, allowed);
-        const updated = ytCaptionSetIndex(renderer, 6, selected);
-        return rewriteBinaryPath(updated, [2], (audio) =>
-          ytCaptionIndexFields(audio, 2).includes(selected) ? ytCaptionSetIndex(audio, 3, selected) : audio
-        );
-      });
-    } catch (error) {
-      console.log("YouTube caption preference: " + error);
-      return bytes;
-    }
-  }
-
-  function concatBytes(chunks) {
-    const result = new Uint8Array(chunks.reduce((n, b) => n + b.length, 0));
-    let offset = 0;
-    for (const bytes of chunks) {
-      result.set(bytes, offset);
-      offset += bytes.length;
-    }
-    return result;
-  }
-  function sameBytes(a, b) {
-    return a === b || (a.length === b.length && a.every((value, i) => value === b[i]));
-  }
-  function varint(value) {
-    const bytes = [];
-    do {
-      bytes.push(value % 128 | (value > 127 ? 128 : 0));
-      value = Math.floor(value / 128);
-    } while (value);
-    return new Uint8Array(bytes);
-  }
-  function wireFields(bytes) {
-    const fields = [];
-    let offset = 0;
-    function read() {
-      let value = 0,
-        scale = 1;
-      for (let i = 0; i < 5; i++) {
-        if (offset >= bytes.length) throw new Error("Truncated protobuf varint");
-        const byte = bytes[offset++];
-        value += (byte & 127) * scale;
-        if (!(byte & 128)) {
-          if (value > 0xffffffff) throw new Error("Protobuf length/tag overflow");
-          return value;
-        }
-        scale *= 128;
-      }
-      throw new Error("Invalid protobuf varint");
-    }
-    while (offset < bytes.length) {
-      const start = offset,
-        tag = read(),
-        no = Math.floor(tag / 8),
-        wire = tag % 8;
-      if (!no) throw new Error("Invalid protobuf field");
-      let payloadStart = offset;
-      if (wire === 2) {
-        const length = read();
-        payloadStart = offset;
-        offset += length;
-      } else if (wire === 1) offset += 8;
-      else if (wire === 5) offset += 4;
-      else if (wire === 0) {
-        let count = 0,
-          byte;
-        do {
-          if (offset >= bytes.length || count++ === 10) throw new Error("Invalid protobuf integer");
-          byte = bytes[offset++];
-          if (count === 10 && byte > 1) throw new Error("Protobuf integer overflow");
-        } while (byte & 128);
-      } else throw new Error("Unsupported protobuf wire type " + wire);
-      if (offset > bytes.length) throw new Error("Truncated protobuf field");
-      fields.push({
-        no,
-        wire,
-        data: bytes.subarray(payloadStart, offset),
-        raw: bytes.subarray(start, offset)
-      });
-    }
-    return fields;
-  }
-  function numberValue(bytes) {
-    let value = 0,
-      scale = 1;
-    for (const byte of bytes) {
-      value += (byte & 127) * scale;
-      scale *= 128;
-    }
-    if (!Number.isSafeInteger(value)) throw new Error("Unsafe decoded integer");
-    return value;
-  }
-
-  function encodeField(spec, value) {
-    const [no, , kind] = spec,
-      wire = kind === "bool" || kind === "uint" ? 0 : 2;
-    const data =
-      kind === "bytes"
-        ? value
-        : kind === "string"
-        ? textEncoder.encode(value)
-        : kind === "bool"
-        ? varint(value ? 1 : 0)
-        : kind === "uint"
-        ? varint(value)
-        : (() => { throw new Error("Unsupported field"); })();
-    return concatBytes(wire === 2 ? [varint(no * 8 + wire), varint(data.length), data] : [varint(no * 8), data]);
-  }
-
-  function rewriteBinaryPath(bytes, path, transform) {
-    if (!path.length) return transform(bytes);
-    let changed = false;
-    const chunks = wireFields(bytes).map((field) => {
-      if (field.no !== path[0] || field.wire !== 2) return field.raw;
-      const data = rewriteBinaryPath(field.data, path.slice(1), transform);
-      if (sameBytes(data, field.data)) return field.raw;
-      changed = true;
-      return encodeField([field.no, "", "bytes"], data);
-    });
-    return changed ? concatBytes(chunks) : bytes;
-  }
-
-  main();
+  handleCaptionTranslationResponse();
 })();
