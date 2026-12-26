@@ -1,9 +1,7 @@
 #!name = YouTube 字幕翻译
 #!author = TG@ZenMoFiShi
-#!desc = 原生简体字幕优先，使用 BoxJS 自定义 AI 翻译
+#!desc = 仅翻译外语字幕，使用 BoxJS 自定义 AI，与去广告独立
 
-^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(player|get_watch)(?:\?.*)?$ url script-response-body https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/rules/quantumult-x/yt-caption-ai.js
+^https?:\/\/(?:(?:www|m)\.)?youtube\.com\/api\/timedtext\?.* url script-response-body https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/rules/quantumult-x/yt-caption-ai.js
 
-^https?:\/\/(?:(?:www|m)\.)?youtube\.com\/api\/timedtext\?(?:.*&)?ytqx_translate=zh-Hans(?:&|$) url script-response-body https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/rules/quantumult-x/yt-caption-ai.js
-
-hostname = www.youtube.com, m.youtube.com, youtubei.googleapis.com
+hostname = www.youtube.com, m.youtube.com, youtube.com
