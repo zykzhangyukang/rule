@@ -170,7 +170,7 @@ proxy-groups:
   - {name: 抖音, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png}
   - {name: TikTok, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png}
   - {name: GitHub, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png}
-  - {name: 开发, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Codex.png}
+  - {name: 开发, <<: *S4, icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/f0f3bc2a44616885682ee5f0e5921540b964e2d8/icons/Infrastructure/Docker/Docker.png}
   - {name: Spotify, <<: *S3, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png}
   - {name: X, <<: *G1, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/icon/x.png}
   - {name: Threads, <<: *G1, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/icon/threads.png}
