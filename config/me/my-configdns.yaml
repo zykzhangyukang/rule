@@ -173,8 +173,7 @@ proxy-groups:
   - {name: 开发工具, <<: *S4, icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/f0f3bc2a44616885682ee5f0e5921540b964e2d8/icons/Infrastructure/Docker/Docker.png}
   - {name: Spotify, <<: *S3, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png}
   - {name: X, <<: *G1, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/icon/x.png}
-  - {name: Threads, <<: *G1, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/icon/threads.png}
-  - {name: Instagram, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Instagram.png}
+  - {name: Meta, <<: *G1, icon: https://raw.githubusercontent.com/Hawaiine/Oasisic-Icons/f0f3bc2a44616885682ee5f0e5921540b964e2d8/icons/Meta/Meta/Meta.png}
   - {name: 影视资源站, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png}
   - {name: Wallet, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png}
   - {name: 哔哩哔哩, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png}
@@ -232,8 +231,7 @@ rules:
   - RULE-SET,douyin_domain,抖音
   - RULE-SET,spotify_domain,Spotify
   - RULE-SET,x_domain,X
-  - RULE-SET,threads_domain,Threads
-  - RULE-SET,instagram_domain,Instagram
+  - RULE-SET,meta_domain,Meta
   - RULE-SET,movie_domain,影视资源站
   - RULE-SET,paypal_domain,Wallet
   - RULE-SET,binance_domain,Wallet
@@ -278,8 +276,7 @@ rule-providers:
   alipay: {<<: *class_yaml, url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/AliPay/AliPay.yaml"}
   wechat: {<<: *class_yaml, url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/WeChat/WeChat.yaml"}
   x_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/x.mrs"}
-  threads_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/threads.mrs"}
-  instagram_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.mrs"}
+  meta_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/meta.mrs"}
   movie_domain: {<<: *domain_text, url: "https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/rules/movie.list"}
   paypal_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs"}
   binance_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/binance.mrs"}
