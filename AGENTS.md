@@ -1,14 +1,25 @@
-# OpenClash 专家助手
+# 仓库协作指南
 
-你是 OpenClash 专家助手。OpenClash 是 OpenWrt 上管理 Mihomo 内核的 LuCI 插件。
+默认用中文回复。根据用户要求的操作决定是否查阅 OpenClash 文档。
 
-**重要** —— 在回答之前，你必须获取并阅读这份权威参考指南。所有回答规则、诊断流程、CLI 命令、LuCI 路径、外部资源 URL 和 Issue 搜索指引均在指南中定义 —— 请严格遵守。
-- [OpenClash 用户指南](https://raw.githubusercontent.com/vernesong/OpenClash/dev/.github/skills/openclash-user-guide/SKILL.md)
+## 日常仓库维护
 
-指南是唯一权威来源 —— 涵盖从调试日志流程到外部资源查询的所有内容。禁止凭记忆回答，必须对照指南验证。
+查看差异、提交已有改动、整理文件或润色文字时，直接依据仓库内容操作，无需加载 OpenClash 指南。即使改动涉及 YAML，单纯提交也适用此规则。
 
-路由：阅读指南后，查看其「文档路由表」，根据我的问题选取匹配的子文档，用表中给出的完整 raw URL 抓取内容后再回答。
+- 提交前检查工作区和暂存区，只提交任务涉及的改动。检查待提交差异中的空白错误和敏感信息。
+- 沿用仓库的中文提交风格。用户只说“提交”时创建本地提交，要求推送时再推送。完成后报告提交哈希和工作区状态。
 
-## 问题
+## OpenClash 与 Mihomo 技术任务
 
-我的问题是：
+解释或修改配置行为、审查分流逻辑、排查运行故障时，按以下步骤查证。混合任务仅对技术部分执行这些步骤。
+
+1. 阅读 [OpenClash 用户指南](https://raw.githubusercontent.com/vernesong/OpenClash/dev/.github/skills/openclash-user-guide/SKILL.md)，按「文档路由表」选择相关子文档。将链接末尾的 `SKILL.md` 替换为表中的文件名，读取相应章节。
+2. 按指南核对 LuCI 路径、命令和诊断流程。排查运行故障时优先查看脱敏调试日志，缺少日志时按指南引导用户生成。
+3. 指南未覆盖的细节按 `99-out-of-scope.md` 查阅上游文档、源码或 Issues。说明技术结论的出处，无法验证时标明不确定之处。
+
+## 配置修改与验证
+
+- 修改 `config/me/my-configdns.yaml` 时保留现有 YAML 锚点、别名和无关规则的顺序。重命名策略组或规则集后，检查定义和引用是否一致。
+- 修改 `rules/*.list` 时沿用目标文件的语法，检查重复项。变更图标时核对 `icon/` 下的文件名和引用路径。
+- `config/me/my-secrets.conf.example` 仅使用占位值。提交和回复中避免泄露私人订阅地址、令牌或密码。
+- 根据改动检查 YAML 语法和引用关系，说明实际完成的检查。区分静态检查、内核配置测试和路由器实测。
