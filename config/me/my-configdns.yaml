@@ -175,7 +175,7 @@ proxy-groups:
   - {name: 开发工具, <<: *S4, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/icon/Docker.png}
   - {name: Spotify, <<: *S3, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png}
   - {name: X, <<: *G1, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/icon/X.png}
-  - {name: Meta, <<: *G1, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/icon/Meta.png}
+  - {name: Meta, <<: *S3, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/icon/Meta.png}
   - {name: 影视资源站, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png}
   - {name: Wallet, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png}
   - {name: 哔哩哔哩, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png}
