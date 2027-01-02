@@ -172,7 +172,7 @@ proxy-groups:
   - {name: GitHub, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png}
   - {name: 开发工具, <<: *S4, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/icon/Docker.png}
   - {name: Spotify, <<: *S3, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png}
-  - {name: X, <<: *G1, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/icon/x.png}
+  - {name: X, <<: *G1, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/icon/X.png}
   - {name: Meta, <<: *G1, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/icon/Meta.png}
   - {name: 影视资源站, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png}
   - {name: Wallet, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png}
@@ -193,12 +193,12 @@ proxy-groups:
   - {name: 大哥云自动, <<: *AirportURL, use: [DAGEYUN], icon: *Auto}
   - {name: 蘑菇自动, <<: *AirportURL, use: [MOGU], icon: *Auto}
   # 地区自动测速
-  - {name: 狮城自动, <<: *URL, filter: *SG, icon: https://flagcdn.com/w80/sg.png}
-  - {name: 日本自动, <<: *URL, filter: *JP, icon: https://flagcdn.com/w80/jp.png}
-  - {name: 韩国自动, <<: *URL, filter: *KR, icon: https://flagcdn.com/w80/kr.png}
-  - {name: 香港自动, <<: *URL, filter: *HK, icon: https://flagcdn.com/w80/hk.png}
-  - {name: 台湾自动, <<: *URL, filter: *TW, icon: https://flagcdn.com/w80/tw.png}
-  - {name: 美国自动, <<: *URL, filter: *US, icon: https://flagcdn.com/w80/us.png}
+  - {name: 狮城自动, <<: *URL, filter: *SG, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/SG.png}
+  - {name: 日本自动, <<: *URL, filter: *JP, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/JP.png}
+  - {name: 韩国自动, <<: *URL, filter: *KR, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/KR.png}
+  - {name: 香港自动, <<: *URL, filter: *HK, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/HK.png}
+  - {name: 台湾自动, <<: *URL, filter: *TW, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TW.png}
+  - {name: 美国自动, <<: *URL, filter: *US, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/US.png}
   # 全部节点故转自动
   - {name: 自动选择, type: url-test, include-all: true, url: https://www.gstatic.com/generate_204, tolerance: 50, interval: 300, filter: "^((?!(直连)).)*$", exclude-filter: *Exclude, icon: *Auto}
   - {name: 故障转移, <<: *FB, icon: *Failover}
