@@ -4,29 +4,31 @@ rule-anchor:
 
   # 节点选择
   G1: &G1 {type: select, proxies: [默认代理, 家宽落地, XFLASH手动, 白嫖云手动, 大哥云手动, 蘑菇手动, XFLASH自动, 白嫖云自动, 大哥云自动, 蘑菇自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 故障转移, 直连]}
-  # S1 默认代理跨机场故转，S2 开发与同步优先日本，S3 固定家宽出口，S4 国内影音优先直连
+  # S1 故障转移，S2 日本优先，S3 家宽优先，S4 直连优先
   S1: &S1 {type: select, proxies: [故障转移, 家宽落地, XFLASH手动, 白嫖云手动, 大哥云手动, 蘑菇手动, XFLASH自动, 白嫖云自动, 大哥云自动, 蘑菇自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 直连]}
   S2: &S2 {type: select, proxies: [日本自动, 默认代理, 家宽落地, XFLASH手动, 白嫖云手动, 大哥云手动, 蘑菇手动, XFLASH自动, 白嫖云自动, 大哥云自动, 蘑菇自动, 狮城自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 故障转移, 直连]}
   S3: &S3 {type: select, proxies: [家宽落地, 默认代理, XFLASH手动, 白嫖云手动, 大哥云手动, 蘑菇手动, XFLASH自动, 白嫖云自动, 大哥云自动, 蘑菇自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 故障转移, 直连]}
   S4: &S4 {type: select, proxies: [直连, 默认代理, 家宽落地, XFLASH手动, 白嫖云手动, 大哥云手动, 蘑菇手动, XFLASH自动, 白嫖云自动, 大哥云自动, 蘑菇自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 故障转移]}
 
   # 节点筛选
-  HK: &HK "(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$"
-  JP: &JP "(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$"
-  KR: &KR "(?i)(韩|韓|首尔|首爾|釜山|Korea|Seoul|Busan|🇰🇷|(^|[^a-z])KR([^a-z]|$))"
-  TW: &TW "(?=.*(台|TW|(?i)Taiwan))^((?!(港|韩|新|美)).)*$"
-  SG: &SG "(?=.*(新加坡|坡|狮城|SG|Singapore))^((?!(港|台|日|韩|ZJ)).)*$"
-  US: &US "(?=.*(美|US|(?i)States|America))^((?!(港|台|韩|新|日)).)*$"
-  Exclude: &Exclude '(?i)(剩余|流量|官网|套餐|订阅|到期|过期|Expire|Traffic|Reset|Game|游戏|家宽)'
+  HK: &HK '(?i)(香港|港岛|港島|九龙|九龍|🇭🇰|Hong[ -]?Kong|(?<![a-z])HK(?![a-z]))'
+  JP: &JP '(?i)(日本|东京|東京|大阪|埼玉|福冈|福岡|🇯🇵|Japan|Tokyo|Osaka|(?<![a-z])JP(?![a-z]))'
+  KR: &KR '(?i)(韩国|韓國|首尔|首爾|釜山|🇰🇷|Korea|Seoul|Busan|(?<![a-z])KR(?![a-z]))'
+  TW: &TW '(?i)(台湾|台灣|臺灣|台北|臺北|高雄|🇹🇼|Taiwan|Taipei|(?<![a-z])TW(?![a-z]))'
+  SG: &SG '(?i)(新加坡|狮城|獅城|🇸🇬|Singapore|(?<![a-z])SG(?![a-z]))'
+  US: &US '(?i)(美国|美國|洛杉矶|洛杉磯|纽约|紐約|西雅图|圣何塞|硅谷|🇺🇸|United States|America|Los Angeles|Seattle|(?<![a-z])USA?(?![a-z]))'
+  Exclude: &Exclude '(?i)(官网|剩余|套餐到期|到期时间|过期时间|流量重置|订阅地址|订阅更新|Expire|Traffic Reset|^直连$)'
+  # 家宽前置仅用订阅节点，新增机场时同步更新
+  Providers: &Providers [XFLASH, PAIPIAO, DAGEYUN, MOGU]
 
   # 策略组
   SD: &SD {type: select, include-all: true}
-  AirportSD: &AirportSD {type: select, filter: "^((?!(直连)).)*$", exclude-filter: *Exclude}
-  AirportURL: &AirportURL {type: url-test, url: https://www.gstatic.com/generate_204, tolerance: 50, interval: 300, filter: "^((?!(直连)).)*$", exclude-filter: *Exclude}
+  AirportSD: &AirportSD {type: select, exclude-filter: *Exclude}
+  AirportURL: &AirportURL {type: url-test, url: https://www.gstatic.com/generate_204, tolerance: 50, interval: 300, exclude-filter: *Exclude}
   FB: &FB {type: fallback, proxies: [XFLASH自动, 大哥云自动, 白嫖云自动, 蘑菇自动], url: https://www.gstatic.com/generate_204, interval: 300}
-  URL: &URL {type: url-test, include-all: true, exclude-filter: *Exclude, url: https://www.gstatic.com/generate_204, tolerance: 50, interval: 300, lazy: true}
+  URL: &URL {type: url-test, use: *Providers, exclude-filter: *Exclude, url: https://www.gstatic.com/generate_204, tolerance: 50, interval: 300, lazy: true}
 
-  # ICON
+  # 图标
   Failover: &Failover "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png"
   Auto: &Auto "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png"
   All: &All "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png"
@@ -73,7 +75,7 @@ geox-url:
   mmdb: "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb"
 
 
-# 时间同步（时间偏差会导致 TLS/节点握手失败）
+# 时间同步
 ntp:
   enable: true
   write-to-system: true
@@ -89,7 +91,7 @@ tun:
   route-exclude-address-set:
     - cn_ip
 
-# 域名嗅探：应用直连 IP / 绕过系统 DNS 时，仍能还原域名参与分流
+# 嗅探域名用于分流
 sniffer:
   enable: true
   override-destination: false
@@ -106,7 +108,7 @@ sniffer:
     - "Mijia Cloud"
     - "+.push.apple.com"
 
-# DNS模块
+# DNS
 dns:
   enable: true
   cache-algorithm: arc
@@ -117,21 +119,21 @@ dns:
   fake-ip-range: 198.18.0.0/16
   fake-ip-ttl: 1
   fake-ip-filter-mode: blacklist
-  # 仅用于解析下面各个 DoH/DoT 地址里的域名，必须是 IP 形式或能直接解析的地址
+  # 解析 DoH/DoT 服务器域名
   default-nameserver:
     - https://223.5.5.5/dns-query
-  # 仅用于解析代理节点自身的域名（订阅里的 server 地址），走直连，避免"先有鸡还是先有蛋"
+  # 直连解析节点域名，避免循环
   proxy-server-nameserver:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
-  # 节点域名的分流解析：这些域名解析节点地址时改用指定 DNS
-  # 含 token 的 DoH 已移到 my-secrets.conf 覆写模块，运行时合并进来
+  # 节点域名分流
+  # 含令牌的 DoH 由 my-secrets.conf 注入
   proxy-server-nameserver-policy: {}
-  # 命中规则为 DIRECT（直连）的域名，用这组 DNS 解析
+  # 直连域名解析
   direct-nameserver:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
-  # 按域名集合指定解析服务器：国内走国内 DoH，国外走代理出去的 8.8.8.8
+  # 国内用 DoH，国外经代理查询 8.8.8.8
   nameserver-policy:
     "rule-set:cn_domain,private_domain,fakeipfilter_cn,microsoftcn_domain,applecn_domain":
       - https://dns.alidns.com/dns-query#disable-qtype-65=true
@@ -182,27 +184,27 @@ proxy-groups:
   - {name: 漏网之鱼, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png}
   - {name: 家宽前置, type: select, proxies: [XFLASH手动, 白嫖云手动, 大哥云手动, 蘑菇手动, XFLASH自动, 白嫖云自动, 大哥云自动, 蘑菇自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动], icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png}
   - {name: 家宽落地, type: select, proxies: [美国家宽], icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/US.png}
-  # 各机场独立手动选择
+  # 机场手动选择
   - {name: XFLASH手动, <<: *AirportSD, use: [XFLASH], icon: *Auto}
   - {name: 白嫖云手动, <<: *AirportSD, use: [PAIPIAO], icon: *Auto}
   - {name: 大哥云手动, <<: *AirportSD, use: [DAGEYUN], icon: *Auto}
   - {name: 蘑菇手动, <<: *AirportSD, use: [MOGU], icon: *Auto}
-  # 各机场独立自动测速
+  # 机场自动测速
   - {name: XFLASH自动, <<: *AirportURL, use: [XFLASH], icon: *Auto}
   - {name: 白嫖云自动, <<: *AirportURL, use: [PAIPIAO], icon: *Auto}
   - {name: 大哥云自动, <<: *AirportURL, use: [DAGEYUN], icon: *Auto}
   - {name: 蘑菇自动, <<: *AirportURL, use: [MOGU], icon: *Auto}
   # 地区自动测速
-  - {name: 狮城自动, <<: *URL, filter: *SG, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/SG.png}
-  - {name: 日本自动, <<: *URL, filter: *JP, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/JP.png}
-  - {name: 韩国自动, <<: *URL, filter: *KR, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/KR.png}
-  - {name: 香港自动, <<: *URL, filter: *HK, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/HK.png}
-  - {name: 台湾自动, <<: *URL, filter: *TW, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TW.png}
-  - {name: 美国自动, <<: *URL, filter: *US, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/US.png}
-  # 全部节点故转自动
-  - {name: 自动选择, type: url-test, include-all: true, url: https://www.gstatic.com/generate_204, tolerance: 50, interval: 300, filter: "^((?!(直连)).)*$", exclude-filter: *Exclude, icon: *Auto}
+  - {name: 狮城自动, <<: *URL, filter: *SG, icon: https://flagcdn.com/w80/sg.png}
+  - {name: 日本自动, <<: *URL, filter: *JP, icon: https://flagcdn.com/w80/jp.png}
+  - {name: 韩国自动, <<: *URL, filter: *KR, icon: https://flagcdn.com/w80/kr.png}
+  - {name: 香港自动, <<: *URL, filter: *HK, icon: https://flagcdn.com/w80/hk.png}
+  - {name: 台湾自动, <<: *URL, filter: *TW, icon: https://flagcdn.com/w80/tw.png}
+  - {name: 美国自动, <<: *URL, filter: *US, icon: https://flagcdn.com/w80/us.png}
+  # 自动选择、故障转移与全部节点
+  - {name: 自动选择, <<: *URL, icon: *Auto}
   - {name: 故障转移, <<: *FB, icon: *Failover}
-  - {name: 全部节点, <<: *SD, exclude-filter: "(?i)(剩余|流量|官网|套餐|订阅|到期|过期|Expire|Traffic|Reset)", icon: *All}
+  - {name: 全部节点, <<: *SD, exclude-filter: *Exclude, icon: *All}
 
 # 规则匹配
 rules:
@@ -251,7 +253,6 @@ rules:
   - MATCH,漏网之鱼
 
 # 规则集
-## type：可选http/file/inline  behavior：可选domain/ipcidr/classical format：可选yaml/text/mrs
 rule-providers:
   applications: {<<: *class_yaml, url: 'https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/applications.txt'}
   fakeipfilter_cn: {<<: *domain_text, url: "https://raw.githubusercontent.com/zykzhangyukang/rule/refs/heads/master/rules/fakeipfilter-cn.list"}
