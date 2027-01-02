@@ -30,9 +30,8 @@ rule-anchor:
 
   # 图标
   Failover: &Failover "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png"
-  Proxy: &Proxy "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png"
   Airport: &Airport "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Airport.png"
-  Auto: &Auto "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png"
+  Auto: &Auto "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png"
   All: &All "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png"
 
   # 规则集
@@ -162,7 +161,7 @@ dns:
 
 # 出站策略
 proxy-groups:
-  - {name: 默认代理, <<: *S1, icon: *Proxy}
+  - {name: 默认代理, <<: *S1, icon: *Auto}
   - {name: YouTube, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png}
   - {name: Google, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png}
   - {name: AI, <<: *S3, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png}
@@ -171,13 +170,13 @@ proxy-groups:
   - {name: TikTok, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png}
   - {name: GitHub, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png}
   - {name: Spotify, <<: *S3, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png}
-  - {name: X, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/X.png}
+  - {name: X, <<: *G1, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/master/icon/X.png}
   - {name: Meta, <<: *S3, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/master/icon/Meta.png}
   - {name: 影视资源站, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png}
   - {name: Microsoft, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png}
   - {name: OneDrive, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/OneDrive.png}
   - {name: Apple, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple.png}
-  - {name: 抖音, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok_2.png}
+  - {name: 抖音, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png}
   - {name: 开发工具, <<: *S4, icon: https://raw.githubusercontent.com/zykzhangyukang/rule/master/icon/Docker.png}
   - {name: Wallet, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png}
   - {name: 哔哩哔哩, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png}
