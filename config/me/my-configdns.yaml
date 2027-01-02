@@ -3,12 +3,12 @@ rule-anchor:
   P: &P {type: http, interval: 86400, health-check: {enable: true, url: https://www.gstatic.com/generate_204, interval: 300}, proxy: 直连}
 
   # 节点选择
-  G1: &G1 {type: select, proxies: [默认代理, 家宽落地, XFLASH手动, 白嫖云手动, 大哥云手动, XFLASH自动, 白嫖云自动, 大哥云自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 故障转移, 直连]}
+  G1: &G1 {type: select, proxies: [默认代理, 家宽落地, XFLASH手动, 白嫖云手动, 大哥云手动, 蘑菇手动, XFLASH自动, 白嫖云自动, 大哥云自动, 蘑菇自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 故障转移, 直连]}
   # S1 默认代理跨机场故转，S2 开发与同步优先日本，S3 固定家宽出口，S4 国内影音优先直连
-  S1: &S1 {type: select, proxies: [故障转移, 家宽落地, XFLASH手动, 白嫖云手动, 大哥云手动, XFLASH自动, 白嫖云自动, 大哥云自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 直连]}
-  S2: &S2 {type: select, proxies: [日本自动, 默认代理, 家宽落地, XFLASH手动, 白嫖云手动, 大哥云手动, XFLASH自动, 白嫖云自动, 大哥云自动, 狮城自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 故障转移, 直连]}
-  S3: &S3 {type: select, proxies: [家宽落地, 默认代理, XFLASH手动, 白嫖云手动, 大哥云手动, XFLASH自动, 白嫖云自动, 大哥云自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 故障转移, 直连]}
-  S4: &S4 {type: select, proxies: [直连, 默认代理, 家宽落地, XFLASH手动, 白嫖云手动, 大哥云手动, XFLASH自动, 白嫖云自动, 大哥云自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 故障转移]}
+  S1: &S1 {type: select, proxies: [故障转移, 家宽落地, XFLASH手动, 白嫖云手动, 大哥云手动, 蘑菇手动, XFLASH自动, 白嫖云自动, 大哥云自动, 蘑菇自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 直连]}
+  S2: &S2 {type: select, proxies: [日本自动, 默认代理, 家宽落地, XFLASH手动, 白嫖云手动, 大哥云手动, 蘑菇手动, XFLASH自动, 白嫖云自动, 大哥云自动, 蘑菇自动, 狮城自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 故障转移, 直连]}
+  S3: &S3 {type: select, proxies: [家宽落地, 默认代理, XFLASH手动, 白嫖云手动, 大哥云手动, 蘑菇手动, XFLASH自动, 白嫖云自动, 大哥云自动, 蘑菇自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 故障转移, 直连]}
+  S4: &S4 {type: select, proxies: [直连, 默认代理, 家宽落地, XFLASH手动, 白嫖云手动, 大哥云手动, 蘑菇手动, XFLASH自动, 白嫖云自动, 大哥云自动, 蘑菇自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动, 全部节点, 自动选择, 故障转移]}
 
   # 节点筛选
   HK: &HK "(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$"
@@ -23,7 +23,7 @@ rule-anchor:
   SD: &SD {type: select, include-all: true}
   AirportSD: &AirportSD {type: select, filter: "^((?!(直连)).)*$", exclude-filter: *Exclude}
   AirportURL: &AirportURL {type: url-test, url: https://www.gstatic.com/generate_204, tolerance: 50, interval: 300, filter: "^((?!(直连)).)*$", exclude-filter: *Exclude}
-  FB: &FB {type: fallback, proxies: [XFLASH自动, 大哥云自动, 白嫖云自动], url: https://www.gstatic.com/generate_204, interval: 300}
+  FB: &FB {type: fallback, proxies: [XFLASH自动, 大哥云自动, 白嫖云自动, 蘑菇自动], url: https://www.gstatic.com/generate_204, interval: 300}
   URL: &URL {type: url-test, include-all: true, exclude-filter: *Exclude, url: https://www.gstatic.com/generate_204, tolerance: 50, interval: 300, lazy: true}
 
   # ICON
@@ -180,16 +180,18 @@ proxy-groups:
   - {name: Speedtest, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Speedtest.png}
   - {name: 广告拦截, type: select, proxies: [REJECT, 直连], icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AdBlack.png}
   - {name: 漏网之鱼, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png}
-  - {name: 家宽前置, type: select, proxies: [XFLASH手动, 白嫖云手动, 大哥云手动, XFLASH自动, 白嫖云自动, 大哥云自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动], icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png}
+  - {name: 家宽前置, type: select, proxies: [XFLASH手动, 白嫖云手动, 大哥云手动, 蘑菇手动, XFLASH自动, 白嫖云自动, 大哥云自动, 蘑菇自动, 狮城自动, 日本自动, 韩国自动, 香港自动, 台湾自动, 美国自动], icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png}
   - {name: 家宽落地, type: select, proxies: [美国家宽], icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/US.png}
   # 各机场独立手动选择
   - {name: XFLASH手动, <<: *AirportSD, use: [XFLASH], icon: *Auto}
   - {name: 白嫖云手动, <<: *AirportSD, use: [PAIPIAO], icon: *Auto}
   - {name: 大哥云手动, <<: *AirportSD, use: [DAGEYUN], icon: *Auto}
+  - {name: 蘑菇手动, <<: *AirportSD, use: [MOGU], icon: *Auto}
   # 各机场独立自动测速
   - {name: XFLASH自动, <<: *AirportURL, use: [XFLASH], icon: *Auto}
   - {name: 白嫖云自动, <<: *AirportURL, use: [PAIPIAO], icon: *Auto}
   - {name: 大哥云自动, <<: *AirportURL, use: [DAGEYUN], icon: *Auto}
+  - {name: 蘑菇自动, <<: *AirportURL, use: [MOGU], icon: *Auto}
   # 地区自动测速
   - {name: 狮城自动, <<: *URL, filter: *SG, icon: https://flagcdn.com/w80/sg.png}
   - {name: 日本自动, <<: *URL, filter: *JP, icon: https://flagcdn.com/w80/jp.png}
