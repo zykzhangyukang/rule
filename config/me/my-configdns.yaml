@@ -164,7 +164,7 @@ proxy-groups:
   - {name: YouTube, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png}
   - {name: Google, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png}
   - {name: AI, <<: *S3, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png}
-  - {name: NETFLIX, <<: *S3, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Netflix.png}
+  - {name: 海外流媒体, <<: *S3, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Netflix.png}
   - {name: Telegram, <<: *G1, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png}
   - {name: Microsoft, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png}
   - {name: OneDrive, <<: *S4, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/OneDrive.png}
@@ -230,7 +230,9 @@ rules:
   - RULE-SET,apple_domain,Apple
   - RULE-SET,telegram_domain,Telegram
   - RULE-SET,tiktok_domain,TikTok
-  - RULE-SET,netflix_domain,NETFLIX
+  - RULE-SET,netflix_domain,海外流媒体
+  - RULE-SET,disney_domain,海外流媒体
+  - RULE-SET,hbo_domain,海外流媒体
   - RULE-SET,bilibili_domain,哔哩哔哩
   - RULE-SET,douyin_domain,抖音
   - RULE-SET,spotify_domain,Spotify
@@ -247,7 +249,7 @@ rules:
   - RULE-SET,google_ip,Google
   - RULE-SET,apple_ip,Apple
   - RULE-SET,telegram_ip,Telegram
-  - RULE-SET,netflix_ip,NETFLIX
+  - RULE-SET,netflix_ip,海外流媒体
   - RULE-SET,bilibili_ip,哔哩哔哩
   - RULE-SET,cn_ip,直连
   - MATCH,漏网之鱼
@@ -269,6 +271,8 @@ rule-providers:
   dev_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-dev.mrs"}
   telegram_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs"}
   netflix_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs"}
+  disney_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/disney.mrs"}
+  hbo_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hbo.mrs"}
   apple_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs"}
   onedrive_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs"}
   microsoft_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs"}
